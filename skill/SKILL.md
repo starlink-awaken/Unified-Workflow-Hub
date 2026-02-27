@@ -405,4 +405,33 @@ LEARN    ──────►  ReflectionSystem  ─────► 复盘→�
 - [PlanningSystem](../PlanningSystem/) - 规划系统
 - [ExecutionSystem](../ExecutionSystem/) - 执行系统
 - [VerificationSystem](../VerificationSystem/) - 验证系统
-- [ReflectionSystem](../ReflectionSystem/) - 复盘系统
+
+## Genesis Cortex Integration (Bi-Cameral Mind)
+
+Unified-Workflow-Hub serves as the **Strategy Layer (Prefrontal Cortex)** for the Genesis system. It delegates rigorous execution to the **Mechanics Layer (Motor Cortex)** via the Genesis Cortex Bridge.
+
+### Bridge Capabilities
+
+The following tools are exposed by the Genesis Cortex Bridge (`genesis-cortex-bridge`) and should be used when rigorous execution, state management, or complex reasoning is required.
+
+| Subsystem | Cortex Tool | Description |
+|-----------|-------------|-------------|
+| **Perception** | `cortex_perceive` | Execute deep research using the Toolkit's search engines. |
+| **Thinking** | `cortex_think` | Apply rigorous algorithms (AlgorithmEngine) or cognitive patterns (Fabric). |
+| **Planning** | `cortex_plan` | Generate structured plans with resource and constraint analysis. |
+| **Execution** | `cortex_execute` | Dispatch tasks to sub-agents via TeamManager. |
+| **Verification** | `cortex_verify` | Verify artifacts against specific criteria. |
+| **Reflection** | `cortex_reflect` | Update long-term memory and extract lessons (Telos). |
+
+### Usage Instructions
+
+When the user intent requires high-reliability execution or state persistence:
+1.  **Identify** the appropriate subsystem.
+2.  **Call** the corresponding `cortex_*` tool instead of generating text.
+3.  **Pass** the structured arguments (query, context, goal, etc.).
+
+Example:
+> User: "Research the latest quantum computing advances and plan a blog post."
+> Action:
+> 1. Call `cortex_perceive(query="quantum computing advances", depth="deep")`
+> 2. Call `cortex_plan(goal="Write blog post", context=perceive_result)`
