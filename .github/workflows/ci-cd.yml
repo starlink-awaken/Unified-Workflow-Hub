@@ -1,0 +1,154 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install markdownlint
+        run: npm install -g markdownlint-cli2
+
+      - name: Lint Markdown
+        run: markdownlint-cli2 "*.md" "docs/*.md" "skill/**/*.md"
+
+      - name: Check links
+        run: |
+          npm install -g markdown-link-check
+          find . -name "*.md" -type f | head -5 | while read file; do
+            echo "Checking $file"
+            markdown-link-check "$file" --quiet || true
+          done
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run validation script
+        run: |
+          if [ -f scripts/validate.sh ]; then
+            chmod +x scripts/validate.sh
+            ./scripts/validate.sh
+          else
+            echo "No validation script found"
+          fi
+
+  quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check file structure
+        run: |
+          echo "Checking required files..."
+          required_files=(
+            "README.md"
+            "CONTRIBUTING.md"
+            "LICENSE"
+            "skill/SKILL.md"
+          )
+          for file in "${required_files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "❌ Missing required file: $file"
+              exit 1
+            fi
+          done
+          echo "✅ All required files present"
+
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for secrets
+        run: |
+          echo "Scanning for potential secrets..."
+          if grep -r "api_key\|apikey\|secret\|password\|token" --include="*.md" --include="*.json" . 2>/dev/null | grep -v "example\|placeholder\|your_\|xxx"; then
+            echo "⚠️ Potential secrets found"
+          else
+            echo "✅ No obvious secrets detected"
+          fi
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: [validate, test, quality, security]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create build artifact
+        run: |
+          tar -czvf unified-workflow-hub-${{ github.sha }}.tar.gz \
+            skill/ \
+            docs/ \
+            README.md \
+            LICENSE
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-workflow-hub
+          path: unified-workflow-hub-*.tar.gz
+          retention-days: 30
+
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: unified-workflow-hub
+
+      - name: Extract version
+        id: version
+        run: |
+          VERSION=$(grep "^version:" skill/SKILL.md 2>/dev/null | cut -d' ' -f2 || echo "1.0.0")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Release v${{ steps.version.outputs.version }}
+          draft: false
+          prerelease: false
+          files: unified-workflow-hub-*.tar.gz
+          body: |
+            ## Changes
+            
+            Auto-generated release from CI/CD pipeline.
+            
+            ## Installation
+            
+            ```bash
+            git clone https://github.com/${{ github.repository }}.git
+            cd Unified-Workflow-Hub
+            cp -r . ~/.claude/skills/
+            ```

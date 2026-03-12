@@ -1,0 +1,30 @@
+# Code Owners
+
+Defines who is responsible for reviewing changes to specific parts of the codebase.
+
+# https://help.github.com/articles/about-codeowners/
+
+# Default owners for the entire repository
+* @yourusername
+
+# Core skill files
+skill/SKILL.md @yourusername @core-maintainer
+
+# Workflow definitions
+skill/Workflows/ @yourusername @workflow-maintainer
+
+# Documentation
+docs/ @yourusername @docs-maintainer
+README.md @yourusername @docs-maintainer
+CONTRIBUTING.md @yourusername
+CHANGELOG.md @yourusername
+
+# Configuration
+.github/ @yourusername @devops-maintainer
+.github/workflows/ @yourusername @devops-maintainer
+
+# Scripts
+scripts/ @yourusername @devops-maintainer
+
+# Tests
+tests/ @yourusername @qa-maintainer
