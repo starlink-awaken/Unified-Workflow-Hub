@@ -1,10 +1,15 @@
 ---
 name: Unified-Workflow-Hub
-description: 统一工作流中心 - 企业级 AI 能力编排平台，整合感知、思考、规划、执行、验证、复盘六大子系统。USE WHEN 用户需要完整 AI 工作流、智能路由到合适子系统、或需要企业级可靠性的任务。
-version: 1.0.0
 license: MIT
-language: zh-CN
-entry: skill/SKILL.md
+github: https://github.com/starlink-awaken/Unified-Workflow-Hub
+description:
+  统一工作流中心 - 企业级 AI 能力编排平台，整合感知、思考、规划、执行、验证、复盘六大子系统。
+  USE WHEN 用户需要完整 AI 工作流、智能路由到合适子系统、或需要企业级可靠性的任务。
+metadata:
+  author: starlink-awaken
+  version: "1.0.0"
+  language: zh-CN
+  entry: skill/SKILL.md
 ---
 
 # Unified-Workflow-Hub
